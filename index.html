@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAH - Portal do Paciente</title>
+    <!-- Fontes e Ícones -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        :root {
+            --white: #ffffff;
+            --black: #1c1c1c;
+            --green: #1fc11a;
+            --blue: #2a98df;
+            --light-gray: #f8f9fa;
+            --medium-gray: #e9ecef;
+            --dark-gray: #6c757d;
+            --red-alert: #dc3545;
+            --yellow-warn: #ffc107;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-gray);
+            margin: 0;
+            color: var(--black);
+        }
+
+        /* --- TELA DE LOGIN --- */
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--blue) 0%, #1e78b3 100%);
+            transition: opacity 0.5s ease-out;
+        }
+        .login-container {
+            background: var(--white);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-container .logo {
+            justify-content: center;
+            color: var(--black);
+            margin-bottom: 20px;
+        }
+        .login-container h2 {
+            margin-top: 0;
+            margin-bottom: 25px;
+            color: var(--dark-gray);
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1em;
+        }
+        .login-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--blue);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .login-btn:hover {
+            background-color: #1e78b3;
+        }
+        #error-message {
+            color: var(--red-alert);
+            margin-top: 15px;
+            display: none;
+        }
+
+        /* --- PAINEL PRINCIPAL --- */
+        #app-container {
+            opacity: 0;
+            transition: opacity 0.5s ease-in;
+        }
+        .header {
+            background: var(--white);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--black);
+        }
+        .logo-on {
+            display: flex;
+            align-items: center;
+            color: var(--green);
+        }
+        .checklist-icon {
+            width: 1em;
+            height: 1em;
+            stroke-width: 2.5;
+            margin-right: 1px;
+            stroke: currentColor;
+        }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .main-nav { display: flex; gap: 25px; }
+        .main-nav a {
+            color: var(--dark-gray);
+            text-decoration: none;
+            padding: 5px 0;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .main-nav a:hover { color: var(--black); }
+        .main-nav a.active {
+            color: var(--blue);
+            border-bottom: 3px solid var(--blue);
+        }
+        .btn {
+            padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: 600; color: var(--white); margin: 5px;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-primary { background-color: var(--blue); }
+        .btn-confirm { background-color: var(--green); }
+        .btn-cancel { background-color: var(--red-alert); }
+        .menu-toggle { display: none; background: none; border: none; font-size: 1.8em; cursor: pointer; }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .page { display: none; }
+        .page.active { display: block; }
+        h2 {
+            font-size: 1.8em;
+            color: var(--black);
+            border-bottom: 2px solid var(--medium-gray);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+        }
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .appointment-card {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .appointment-date {
+            background-color: var(--light-gray);
+            border-radius: 8px;
+            text-align: center;
+            padding: 15px;
+            font-weight: 600;
+            min-width: 60px;
+        }
+        .appointment-date .month { font-size: 0.9em; color: var(--red-alert); text-transform: uppercase; }
+        .appointment-date .day { font-size: 2em; color: var(--black); line-height: 1; }
+        .appointment-details { flex-grow: 1; }
+        .appointment-details h3 { margin: 0 0 10px 0; color: var(--blue); }
+        .appointment-details p { margin: 4px 0; color: var(--dark-gray); }
+        .appointment-details i { margin-right: 8px; width: 16px; text-align: center; }
+        .appointment-actions { text-align: right; }
+        .status-tag {
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .status-realizada { background-color: #e9f5e9; color: #28a745; }
+        .status-confirmada { background-color: #eaf5ff; color: var(--blue); }
+        .status-cancelada-aviso { background-color: #fff8e1; color: #f57c00; }
+        .status-cancelada-sem-aviso { background-color: #ffebee; color: var(--red-alert); }
+        .status-reagendada { background-color: #e3f2fd; color: #1e88e5; }
+        
+        /* PÁGINA DE SCORE E GAMIFICAÇÃO */
+        .score-page-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 25px;
+            align-items: flex-start;
+        }
+        .score-display { text-align: center; }
+        .score-display .value {
+            font-size: 5em; font-weight: 700; color: var(--green);
+            line-height: 1;
+        }
+        .badges-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .badge-card {
+            background-color: var(--light-gray);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid var(--medium-gray);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .badge-card.earned {
+            background-color: #fff;
+            border-color: var(--green);
+        }
+        .badge-card.earned:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .badge-icon { font-size: 3em; margin-bottom: 10px; }
+        .badge-card.unearned .badge-icon { color: #bbb; }
+        .badge-card.earned .badge-icon { color: var(--yellow-warn); }
+        .badge-title { font-weight: 700; font-size: 1em; margin-bottom: 5px; }
+        .badge-card.unearned .badge-title { color: #999; }
+        .badge-description { font-size: 0.8em; color: var(--dark-gray); }
+
+        /* MODAL STYLES */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); z-index: 2000;
+            display: none; align-items: center; justify-content: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background-color: var(--white); padding: 25px; border-radius: 12px;
+            width: 90%; max-width: 450px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 15px; }
+        .modal-header h2 { margin: 0; color: var(--blue); border-bottom: none; padding-bottom: 0; font-size: 1.5em; text-align: left; }
+        .close-modal { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: var(--dark-gray); }
+        .modal-body .badge-icon { font-size: 4em; margin-bottom: 15px; color: var(--yellow-warn); }
+        .modal-body p { line-height: 1.6; font-size: 1.1em; color: var(--dark-gray); }
+        .modal-body .status { font-weight: bold; display: block; margin-top: 15px; }
+
+        /* --- ESTILOS RESPONSIVOS --- */
+        @media (max-width: 900px) {
+            .header-right .btn-primary {
+                display: none;
+            }
+            .menu-toggle {
+                display: block;
+            }
+            .main-nav {
+                display: none; /* Esconde o menu desktop */
+                position: fixed;
+                top: 0;
+                right: 0;
+                width: 250px;
+                height: 100%;
+                background-color: var(--white);
+                box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+                flex-direction: column;
+                padding: 80px 20px 20px;
+                gap: 10px;
+                transform: translateX(100%);
+                transition: transform 0.3s ease-in-out;
+                z-index: 100;
+            }
+            .main-nav.open {
+                display: flex; /* Mostra o menu quando aberto */
+                transform: translateX(0);
+            }
+            .main-nav a {
+                font-size: 1.2em;
+                padding: 15px;
+                border-bottom: 1px solid var(--medium-gray);
+            }
+            .main-nav a.active {
+                border-bottom: 1px solid var(--blue);
+            }
+            .score-page-grid {
+                grid-template-columns: 1fr;
+            }
+            .appointment-card {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .appointment-actions {
+                text-align: left;
+                margin-top: 15px;
+                display: flex;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="logo">
+                SAÚDE
+                <div class="logo-on">
+                    <svg class="checklist-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    N
+                </div>
+            </div>
+            <h2>Bem-vindo ao Portal do Paciente</h2>
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="username">Usuário (CPF)</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="input-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="login-btn">Entrar</button>
+                <p id="error-message">Usuário ou senha inválidos.</p>
+            </form>
+        </div>
+    </div>
+
+    <div id="app-container" style="display: none;">
+        <header class="header">
+            <div class="logo">
+                SAÚDE
+                <div class="logo-on">
+                    <svg class="checklist-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    N
+                </div>
+            </div>
+            <div class="header-right">
+                <nav class="main-nav" id="main-nav">
+                    <a href="#" class="nav-link active" onclick="showPage('agendamentos')">Meus Agendamentos</a>
+                    <a href="#" class="nav-link" onclick="showPage('score')">Meu Score e Selos</a>
+                    <a href="#" class="nav-link" onclick="showPage('fila')">Fila de Espera</a>
+                </nav>
+                <button class="btn btn-primary"><i class="fa-solid fa-plus"></i> Novo Agendamento</button>
+                <button class="menu-toggle" id="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+            </div>
+        </header>
+
+        <div class="container">
+            <section id="page-agendamentos" class="page active">
+                <h2>Próximos Agendamentos</h2>
+                <div class="card appointment-card" id="ag-1">
+                    <div class="appointment-date">
+                        <div class="month">AGO</div>
+                        <div class="day">29</div>
+                    </div>
+                    <div class="appointment-details">
+                        <h3>Clínica Geral</h3>
+                        <p><i class="fa-solid fa-user-doctor"></i> Dr. Ricardo Pontes</p>
+                        <p><i class="fa-solid fa-location-dot"></i> Hospital Central, Sala 1</p>
+                        <p><i class="fa-solid fa-clock"></i> 15:00</p>
+                    </div>
+                    <div class="appointment-actions">
+                        <button class="btn btn-confirm" onclick="confirmAppointment('ag-1')">Confirmar</button>
+                        <button class="btn btn-cancel" onclick="cancelAppointment('ag-1')">Cancelar</button>
+                    </div>
+                </div>
+
+                <h2>Histórico</h2>
+                <div id="history-list"></div>
+            </section>
+
+            <section id="page-score" class="page">
+                <h2>Meu Score e Selos</h2>
+                <div class="score-page-grid">
+                    <div class="card score-display">
+                        <h3>Meu Score</h3>
+                        <div class="value">450 pts</div>
+                        <p>Um bom score garante prioridade em remarcações!</p>
+                    </div>
+                    <div class="card">
+                        <h3>Meus Selos de Conquista</h3>
+                        <div class="badges-container" id="badges-container"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="page-fila" class="page">
+                <h2>Minhas Solicitações na Fila de Espera</h2>
+                <div class="card">
+                    <h3>Consulta de Cardiologia</h3>
+                    <p><strong>Status:</strong> <span style="color: var(--blue);">Aguardando...</span></p>
+                    <p>Você será notificado via WhatsApp ou E-mail assim que uma vaga surgir antes da sua data original (20/09/2025).</p>
+                </div>
+            </section>
+        </div>
+
+        <div class="modal-overlay" id="badge-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-badge-title">Título do Selo</h2>
+                    <button class="close-modal" id="close-badge-modal-btn">&times;</button>
+                </div>
+                <div class="modal-body" id="modal-badge-body"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // --- LÓGICA DE LOGIN ---
+        const loginScreen = document.getElementById('login-screen');
+        const appContainer = document.getElementById('app-container');
+        const loginForm = document.getElementById('login-form');
+        const errorMessage = document.getElementById('error-message');
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Para o protótipo, usamos credenciais fixas
+            if (username === 'paciente' && password === 'saude') {
+                loginScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loginScreen.style.display = 'none';
+                    appContainer.style.display = 'block'; // Usamos block para o container principal
+                    setTimeout(() => {
+                        appContainer.style.opacity = '1';
+                    }, 50);
+                }, 500);
+            } else {
+                errorMessage.style.display = 'block';
+            }
+        });
+
+
+        // --- DADOS FICTÍCIOS ---
+        const mockHistory = [
+            { date: "2025-07-15", specialty: "Retorno Ortopedia", doctor: "Dra. Lúcia Ferreira", location: "Clínica OrtoPlus, Sala 2", status: "realizada" },
+            { date: "2025-06-20", specialty: "Dermatologia", doctor: "Dra. Sofia Mendes", location: "Hospital da Pele, Sala 8", status: "cancelada-sem-aviso" },
+            { date: "2025-05-10", specialty: "Cardiologia", doctor: "Dr. Carlos Andrade", location: "Hospital do Coração, Sala 5", status: "realizada" },
+            { date: "2025-04-18", specialty: "Ginecologia", doctor: "Dra. Beatriz Costa", location: "Clínica da Mulher, Sala 3", status: "cancelada-aviso" },
+            { date: "2025-03-22", specialty: "Clínica Geral", doctor: "Dr. Ricardo Pontes", location: "Hospital Central, Sala 1", status: "reagendada" },
+            { date: "2025-02-15", specialty: "Cardiologia", doctor: "Dr. Carlos Andrade", location: "Hospital do Coração, Sala 5", status: "realizada" },
+        ];
+        const mockBadges = [
+            { name: "Frevo de Ouro", icon: "fa-umbrella-beach", description: "Compareceu a 5 consultas sem faltar.", earned: true },
+            { name: "Maracatu da Prevenção", icon: "fa-masks-theater", description: "Chegou no horário em 3 consultas seguidas.", earned: true },
+            { name: "Caboclo de Lança", icon: "fa-khanda", description: "Reagendou consulta com antecedência.", earned: true },
+            { name: "Sertão Forte", icon: "fa-seedling", description: "Cumpriu 3 tratamentos completos.", earned: false },
+            { name: "Recife Saudável", icon: "fa-bridge", description: "10 consultas seguidas com presença.", earned: false },
+            { name: "Galo da Madrugada", icon: "fa-crow", description: "Consulta marcada e comparecida bem cedo.", earned: true },
+            { name: "Olinda em Dia", icon: "fa-landmark-dome", description: "Comparecimento 100% em um semestre.", earned: false },
+            { name: "Manguebeat da Responsa", icon: "fa-brain", description: "Ensinou outros a evitar o no-show.", earned: false }
+        ];
+
+        // --- LÓGICA DO MENU RESPONSIVO ---
+        const menuToggle = document.getElementById('menu-toggle');
+        const mainNav = document.getElementById('main-nav');
+        menuToggle.addEventListener('click', () => {
+            mainNav.classList.toggle('open');
+        });
+
+        // --- LÓGICA DO MODAL DE SELOS ---
+        const badgeModal = document.getElementById('badge-modal');
+        const badgeModalTitle = document.getElementById('modal-badge-title');
+        const badgeModalBody = document.getElementById('modal-badge-body');
+        const closeBadgeModalBtn = document.getElementById('close-badge-modal-btn');
+        function openBadgeModal(badgeData) {
+            badgeModalTitle.innerText = badgeData.name;
+            const statusText = badgeData.earned
+                ? '<p class="status" style="color: var(--green);">Você já conquistou este selo!</p>'
+                : '<p class="status" style="color: var(--dark-gray);">Continue se cuidando para conquistar este selo!</p>';
+            badgeModalBody.innerHTML = `<div class="badge-icon"><i class="fa-solid ${badgeData.icon}"></i></div><p>${badgeData.description}</p>${statusText}`;
+            badgeModal.classList.add('active');
+        }
+        function closeBadgeModal() { badgeModal.classList.remove('active'); }
+        closeBadgeModalBtn.addEventListener('click', closeBadgeModal);
+        badgeModal.addEventListener('click', (e) => { if (e.target === badgeModal) closeBadgeModal(); });
+
+        // --- LÓGICA DE RENDERIZAÇÃO ---
+        function renderHistory() {
+            const historyContainer = document.getElementById('history-list');
+            historyContainer.innerHTML = '';
+            const statusMap = {
+                'realizada': { text: 'Realizada', class: 'status-realizada' },
+                'cancelada-aviso': { text: 'Cancelada (com aviso)', class: 'status-cancelada-aviso' },
+                'cancelada-sem-aviso': { text: 'Atenção: Falta (sem aviso)', class: 'status-cancelada-sem-aviso' },
+                'reagendada': { text: 'Reagendada', class: 'status-reagendada' }
+            };
+            mockHistory.forEach(item => {
+                const date = new Date(item.date);
+                const month = date.toLocaleString('pt-BR', { month: 'short' });
+                const day = date.getDate() + 1;
+                const statusInfo = statusMap[item.status];
+                const cardHTML = `<div class="card appointment-card">
+                    <div class="appointment-date"><div class="month">${month}</div><div class="day">${day}</div></div>
+                    <div class="appointment-details">
+                        <h3>${item.specialty}</h3>
+                        <p><i class="fa-solid fa-user-doctor"></i> ${item.doctor}</p>
+                        <p><i class="fa-solid fa-location-dot"></i> ${item.location}</p>
+                    </div>
+                    <div class="appointment-actions"><span class="status-tag ${statusInfo.class}">${statusInfo.text}</span></div>
+                </div>`;
+                historyContainer.innerHTML += cardHTML;
+            });
+        }
+        function renderBadges() {
+            const badgesContainer = document.getElementById('badges-container');
+            badgesContainer.innerHTML = '';
+            mockBadges.forEach(badge => {
+                const earnedClass = badge.earned ? 'earned' : 'unearned';
+                const badgeHTML = `<div class="badge-card ${earnedClass}" onclick='openBadgeModal(${JSON.stringify(badge)})'>
+                    <div class="badge-icon"><i class="fa-solid ${badge.icon}"></i></div>
+                    <div class="badge-title">${badge.name}</div>
+                </div>`;
+                badgesContainer.innerHTML += badgeHTML;
+            });
+        }
+
+        // --- LÓGICA DE NAVEGAÇÃO E INTERAÇÃO ---
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page');
+        function showPage(pageId) {
+            pages.forEach(p => p.classList.remove('active'));
+            navLinks.forEach(l => l.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            document.querySelector(`a[onclick="showPage('${pageId}')"]`).classList.add('active');
+            mainNav.classList.remove('open'); // Fecha o menu ao selecionar uma página
+        }
+        function confirmAppointment(elementId) {
+            const card = document.getElementById(elementId);
+            const actions = card.querySelector('.appointment-actions');
+            actions.innerHTML = `<span class="status-tag status-confirmada">Presença Confirmada!</span>`;
+        }
+        function cancelAppointment(elementId) {
+            if (confirm("Tem certeza que deseja cancelar este agendamento?")) {
+                const card = document.getElementById(elementId);
+                card.style.opacity = '0.5';
+                card.querySelector('.appointment-actions').innerHTML = `<span style="color: var(--red-alert);">Cancelado</span>`;
+            }
+        }
+
+        // --- INICIALIZAÇÃO ---
+        window.onload = () => {
+            showPage('agendamentos');
+            renderHistory();
+            renderBadges();
+        };
+    </script>
+</body>
+</html>
